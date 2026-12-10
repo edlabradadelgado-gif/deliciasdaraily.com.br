@@ -68,6 +68,12 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
+/* Foto de fundo: textura fixa, difusa e muito discreta */
+body:before{
+  content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:url('fotos/cozinha.jpg') center/cover no-repeat;
+  opacity:.1;filter:blur(18px) saturate(1.05);
+}
 
 h1,h2,h3,p,figure{margin:0}
 p+p{margin-top:var(--s-1)}
