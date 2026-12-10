@@ -86,13 +86,13 @@ button,.btn{
   gap:var(--s-1);min-height:48px;text-align:center;
   transition:background .18s ease,transform .18s ease;
 }
-button:not(.menu-tile):not(.gallery-open):hover,.btn:hover{background:var(--brand-dark)}
+button:not(.secondary):not(.menu-tile):not(.gallery-open):hover,.btn:not(.secondary):hover{background:var(--brand-dark)}
 button:active,.btn:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid var(--brand-dark);outline-offset:3px}
 button:focus-visible,.btn:focus-visible{outline-color:#fff;box-shadow:0 0 0 3px var(--brand-dark)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .secondary{background:transparent;color:var(--brand);border-color:#e0a9bd}
-.secondary:hover{background:rgba(157,43,82,.08)}
+.secondary:hover{background:rgba(157,43,82,.09);color:var(--brand-dark);border-color:var(--accent)}
 .green{background:var(--brand);color:#fff}
 .green:hover{background:var(--brand-dark)}
 .full{width:100%}
