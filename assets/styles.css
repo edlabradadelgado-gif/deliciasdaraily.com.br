@@ -1,20 +1,36 @@
 /* Delícias da Raily — identidade "Rosa artesanal"
-   Sistema: 5 passos de texto, 3 raios, retícula de 8px. */
+   Sistema: 5 passos de texto, 3 raios, retícula de 8px.
+
+   PALETA
+   fundo      #fff5f8  blush muito claro
+   superfície #fffefd  branco quente (cartões)
+   superfície2#fdeaf1  rosa de apoio
+   marca      #9d2b52  vinho-rosa (ações, preços)
+   marca esc. #7d1f41  vinho profundo (hover)
+   destaque   #b8446b  rosa vivo (linhas, detalhes)
+   destaque2  #f8cdda  rosa claro (regras, etiquetas)
+   escuro     #3d1027  ameixa (bloco institucional)
+   texto      #3a1d2a  ameixa-escuro
+   texto 2    #7b5765  ameixa suave
+   linha      #f3d5df  divisor rosa
+   economia   #2b6a55  verde reservado a "Poupe"
+   Sempre: texto escuro só sobre fundos claros; sobre vinho/ameixa, texto claro.
+*/
 
 :root{
   /* Cor */
   --bg:#fff5f8;          /* fundo blush */
-  --surface:#fffdfd;     /* cartões */
-  --surface-2:#fde8ef;   /* superfícies rosadas */
+  --surface:#fffefd;     /* cartões */
+  --surface-2:#fdeaf1;   /* superfícies rosadas */
   --brand:#9d2b52;       /* vinho-rosa (ações) */
   --brand-dark:#7d1f41;
-  --accent:#c04a72;      /* rosa de destaque (linhas, detalhes) */
-  --accent-soft:#f7c9d9;
-  --deep:#40142a;        /* bloco escuro */
-  --ink:#3b1f2b;
-  --muted:#7d5b68;
-  --line:#f2d3de;
-  --saving:#2f6b52;      /* verde reservado para economia */
+  --accent:#b8446b;      /* rosa de destaque (linhas, detalhes) */
+  --accent-soft:#f8cdda;
+  --deep:#3d1027;        /* bloco escuro (ameixa) */
+  --ink:#3a1d2a;
+  --muted:#7b5765;
+  --line:#f3d5df;
+  --saving:#2b6a55;      /* verde reservado para economia */
 
   /* Tipografia */
   --display:'Fraunces','Iowan Old Style','Palatino Linotype',Georgia,serif;
@@ -70,7 +86,7 @@ button,.btn{
   gap:var(--s-1);min-height:48px;text-align:center;
   transition:background .18s ease,transform .18s ease;
 }
-button:hover,.btn:hover{background:var(--brand-dark)}
+button:not(.menu-tile):not(.gallery-open):hover,.btn:hover{background:var(--brand-dark)}
 button:active,.btn:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid var(--brand-dark);outline-offset:3px}
 button:focus-visible,.btn:focus-visible{outline-color:#fff;box-shadow:0 0 0 3px var(--brand-dark)}
@@ -139,7 +155,8 @@ nav a,.header-order{text-decoration:none;font-size:var(--fs-sm);font-weight:600}
   color:var(--ink);font-weight:500;line-height:1.2;text-align:center;
   transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
 }
-.menu-tile:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 22px -16px rgba(59,31,43,.45)}
+.menu-tile:hover{transform:translateY(-2px);background:var(--surface-2);border-color:var(--accent);box-shadow:0 10px 22px -16px rgba(59,31,43,.45)}
+.menu-tile.featured:hover{background:var(--brand);border-color:var(--brand)}
 .menu-tile strong{font:700 clamp(1.3rem,5.6vw,1.7rem)/1.1 var(--display);white-space:nowrap;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .tile-qty{font-size:var(--fs-sm);font-weight:600}
 .tile-meta{display:grid;gap:1px;justify-items:center}
@@ -268,7 +285,7 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
 .gallery{padding-top:var(--s-4)}
 .gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-1)}
 .gallery-item{position:relative;margin:0;overflow:hidden;border-radius:var(--r-md);background:var(--surface-2)}
-.gallery-open{all:unset;display:block;width:100%;cursor:zoom-in}
+.gallery-open{all:unset;display:block;width:100%;cursor:zoom-in;background:none}
 .gallery-open img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
 .gallery-item[data-own="cozinha"] img{object-position:center 70%}
 .gallery-open:focus-visible{outline:3px solid var(--brand-dark);outline-offset:-4px}
