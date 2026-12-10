@@ -92,27 +92,23 @@ nav{display:none}
 nav a,.header-order{text-decoration:none;font-size:var(--fs-sm);font-weight:600}
 .header-order{color:var(--caramel);white-space:nowrap;min-height:44px;display:flex;align-items:center;border-bottom:2px solid var(--gold)}
 
-/* Hero */
+/* Hero: texto sobre crema + foto real do produto */
 .hero{padding:var(--s-1) 0 var(--s-3)}
-.hero-visual{
-  position:relative;isolation:isolate;overflow:hidden;background:var(--espresso);
-  border-radius:var(--r-lg);min-height:320px;aspect-ratio:1.06;
-  box-shadow:0 20px 44px -24px rgba(42,25,15,.55);
-}
-.hero-visual>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 50%;z-index:-2}
-.hero-visual:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,rgba(42,25,15,.94) 0%,rgba(42,25,15,.68) 34%,rgba(42,25,15,.12) 68%,transparent 82%)}
-.hero-copy{padding:var(--s-3) var(--s-2);color:#fff7e6;max-width:86%}
-.hero-copy h1{font-size:clamp(2rem,8.4vw,3.6rem);line-height:1.02;color:#fff7e6;margin-top:12px}
+.hero-main{display:grid;gap:var(--s-3);align-items:center}
+.hero-copy{max-width:100%}
+.hero-copy h1{font-size:clamp(2rem,8.4vw,3.6rem);line-height:1.02;color:var(--espresso);margin-top:12px}
 .hero-line{position:relative}
-.hero-copy .lead{font-size:var(--fs-sm);line-height:1.55;color:#ffeed7;max-width:28ch;margin-top:12px}
+.hero-copy .lead{font-size:var(--fs-base);line-height:1.6;color:var(--muted);max-width:30ch;margin-top:12px}
+.hero-media{position:relative;margin:0}
+.hero-media img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 58%;border-radius:var(--r-lg);background:var(--cream-2);box-shadow:0 24px 48px -30px rgba(42,25,15,.55)}
+.hero-media figcaption{margin-top:10px;font-size:var(--fs-xs);color:var(--muted)}
 
 .eyebrow{display:inline-flex;align-items:center;gap:var(--s-1);font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em;color:var(--caramel)}
 .eyebrow:before{content:"";width:24px;height:2px;background:var(--gold)}
-.hero-copy .eyebrow{color:#ffdca8}
 
 .visual-caption{position:absolute;bottom:10px;right:10px;color:#fff3df;background:rgba(42,25,15,.62);font-size:var(--fs-xs);border-radius:var(--r-sm);padding:4px 8px;backdrop-filter:blur(4px)}
 
-.hero-deal{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:var(--s-2);background:var(--cream-2);border-radius:0 0 var(--r-lg) var(--r-lg);margin:0 var(--s-1)}
+.hero-deal{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:var(--s-2);background:var(--cream-2);border-radius:var(--r-lg);margin:var(--s-3) 0 0}
 .hero-deal>div{display:grid;gap:2px}
 .hero-deal span,.hero-deal small{font-size:var(--fs-xs);color:var(--muted)}
 .hero-deal strong{font:700 1.75rem/1.1 var(--display);color:var(--caramel)}
@@ -295,15 +291,16 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
   .mobile-menu{display:none}
 
   .hero{padding:var(--s-2) 0 var(--s-4)}
-  .hero-visual{aspect-ratio:2.2;min-height:0;max-height:480px}
-  .hero-copy{padding:var(--s-6) 56px;max-width:58%}
-  .hero-copy h1{font-size:clamp(3rem,5.8vw,5rem)}
+  .hero-main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s-6)}
+  .hero-copy{padding:0}
+  .hero-copy h1{font-size:clamp(2.75rem,5.4vw,4.5rem)}
   .hero-line{white-space:nowrap}
-  .hero-copy .lead{font-size:var(--fs-base);max-width:34ch}
-  .hero-deal{padding:var(--s-3) var(--s-5);margin:0 var(--s-3)}
+  .hero-copy .lead{font-size:var(--fs-md);max-width:26ch}
+  .hero-media img{aspect-ratio:1}
+  .hero-deal{padding:var(--s-3) var(--s-5);margin:var(--s-4) 0 0}
   .hero-deal strong{font-size:2rem}
   .hero-actions{display:flex;gap:var(--s-1)}
-  .trust-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin:var(--s-2) var(--s-3) 0}
+  .trust-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin:var(--s-2) 0 0}
 
   .section{padding:var(--s-6) 0}
   .cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
@@ -327,6 +324,12 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
 
   .sticky .wrap{justify-content:flex-end;gap:var(--s-3)}
   .sticky .btn{flex:0 1 250px}
+}
+
+@media(max-width:479px){
+  .hero-deal{flex-direction:column;align-items:stretch;gap:12px}
+  .hero-actions{grid-template-columns:1fr}
+  .hero-actions .btn,.hero-actions button{width:100%}
 }
 
 @media(max-width:359px){
