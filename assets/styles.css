@@ -108,6 +108,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* Barra superior e cabeçalho */
 .top{text-align:center;background:var(--brand);color:#fff0f5;padding:var(--s-1) 12px;font-size:var(--fs-sm);font-weight:600}
 header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--s-2) 0}
+/* Banda fotografica do cabeçalho, mais presente que o fundo geral */
+header:before{
+  content:"";position:absolute;inset:-12px -16px -6px;z-index:-1;pointer-events:none;
+  background:url('fotos/cozinha.jpg') center 35%/cover no-repeat;
+  opacity:.17;filter:blur(16px) saturate(1.05);
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
+}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
 .brand img{width:52px;height:52px;border-radius:50%;object-fit:cover}
 .brand>span{font:600 1.125rem/1.2 var(--display);color:var(--brand)}
@@ -308,6 +316,7 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
 @media(min-width:760px){
   .wrap{padding:0 var(--s-4)}
   header{padding:var(--s-3) 0}
+  header:before{inset:-16px -32px -6px}
   .brand img{width:60px;height:60px}
   .brand>span{font-size:1.25rem}
   nav{display:flex;gap:var(--s-4)}
