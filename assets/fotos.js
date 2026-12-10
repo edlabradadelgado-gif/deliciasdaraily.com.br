@@ -1,54 +1,54 @@
-/* Fotos propias: el sitio las detecta al cargar y usa las que existan. */
+/* Fotos próprias: lidas de um manifesto, sem sondagens de extensão.
+   Para trocar ou adicionar fotos, atualize assets/fotos/fotos.json. */
 (() => {
-  const EXT = ['webp', 'jpg', 'png'];
+  const MANIFEST = 'assets/fotos/fotos.json';
   const BASE = 'assets/fotos/';
 
-  const probe = name => new Promise(resolve => {
-    let i = 0;
-    const next = () => {
-      if (i >= EXT.length) return resolve(null);
-      const src = BASE + name + '.' + EXT[i++];
-      const img = new Image();
-      img.onload = () => resolve(src);
-      img.onerror = next;
-      img.src = src;
-    };
-    next();
-  });
+  async function loadManifest() {
+    try {
+      const res = await fetch(MANIFEST, { cache: 'no-cache' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return (data && typeof data === 'object') ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
 
   async function init() {
-    await Promise.all([...document.querySelectorAll('img[data-swap]')].map(async img => {
-      const src = await probe(img.dataset.swap);
-      if (src) {
-        img.src = src;
-        if (img.dataset.swap === 'hero') {
-          const cap = document.getElementById('heroCaption');
-          if (cap) cap.textContent = 'Foto da Delícias da Raily';
-        }
-      }
-    }));
+    const manifest = await loadManifest();
+    if (!manifest) return;
 
-    const items = [...document.querySelectorAll('.gallery-item')];
-    const found = await Promise.all(items.map(async item => {
-      const src = await probe(item.dataset.own);
-      if (!src) { item.hidden = true; return false; }
-      const img = item.querySelector('img');
-      img.src = src;
+    // Fotos que substituem imagens existentes
+    document.querySelectorAll('img[data-swap]').forEach(img => {
+      const file = manifest[img.dataset.swap];
+      if (file) img.src = BASE + file;
+    });
+
+    // Galeria: só aparece o que existe no manifesto
+    let visible = 0;
+    document.querySelectorAll('.gallery-item').forEach(item => {
+      const file = manifest[item.dataset.own];
+      if (!file) { item.hidden = true; return; }
+      item.querySelector('img').src = BASE + file;
       item.hidden = false;
-      return true;
-    }));
+      visible++;
+    });
 
-    if (found.some(Boolean)) {
+    if (visible > 0) {
       document.getElementById('galeria').hidden = false;
       ['navFotos', 'navFotosMobile'].forEach(id => {
-        const navLink = document.getElementById(id);
-        if (navLink) navLink.hidden = false;
+        const link = document.getElementById(id);
+        if (link) link.hidden = false;
       });
     }
 
+    // Lightbox
     const dialog = document.getElementById('lightbox');
     const lbImg = document.getElementById('lightboxImg');
     const lbCap = document.getElementById('lightboxCaption');
+    if (!dialog || !lbImg) return;
+
     document.querySelectorAll('.gallery-open').forEach(btn => {
       btn.addEventListener('click', () => {
         const fig = btn.closest('.gallery-item');
@@ -59,7 +59,9 @@
         dialog.showModal();
       });
     });
-    document.getElementById('lightboxClose').addEventListener('click', () => dialog.close());
+
+    const close = document.getElementById('lightboxClose');
+    if (close) close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
   }
 
