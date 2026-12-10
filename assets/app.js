@@ -6,7 +6,12 @@ $('gps').onclick=()=>{if(!navigator.geolocation||!window.isSecureContext){$('gps
 /* Movimento: barra fixa aparece ao sair do hero */
 (function(){
   const sticky=document.querySelector('.sticky'), hero=document.querySelector('.hero');
-  if(!sticky||!hero||!('IntersectionObserver' in window)) return;
-  const io=new IntersectionObserver(([e])=>{sticky.classList.toggle('is-hidden',e.isIntersecting)},{threshold:0});
-  io.observe(hero);
+  if(!sticky||!hero) return;
+  let limit=0;
+  const update=()=>{ sticky.classList.toggle('is-hidden',window.scrollY<limit); };
+  const measure=()=>{ limit=hero.offsetTop+hero.offsetHeight-120; update(); };
+  measure();
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',measure,{passive:true});
+  window.addEventListener('load',measure);
 })();
