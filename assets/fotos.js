@@ -19,7 +19,13 @@
   async function init() {
     await Promise.all([...document.querySelectorAll('img[data-swap]')].map(async img => {
       const src = await probe(img.dataset.swap);
-      if (src) img.src = src;
+      if (src) {
+        img.src = src;
+        if (img.dataset.swap === 'hero') {
+          const cap = document.getElementById('heroCaption');
+          if (cap) cap.textContent = 'Foto da Delícias da Raily';
+        }
+      }
     }));
 
     const items = [...document.querySelectorAll('.gallery-item')];
@@ -34,8 +40,10 @@
 
     if (found.some(Boolean)) {
       document.getElementById('galeria').hidden = false;
-      const navLink = document.getElementById('navFotos');
-      if (navLink) navLink.hidden = false;
+      ['navFotos', 'navFotosMobile'].forEach(id => {
+        const navLink = document.getElementById(id);
+        if (navLink) navLink.hidden = false;
+      });
     }
 
     const dialog = document.getElementById('lightbox');
