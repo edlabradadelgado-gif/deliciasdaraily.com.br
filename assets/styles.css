@@ -208,7 +208,9 @@ textarea{resize:vertical}
 .editorial .muted{font-size:var(--fs-sm)}
 .editorial.reverse figure,.editorial.reverse>div{grid-column:auto;grid-row:auto}
 
-.about{margin:var(--s-5) 0;padding:var(--s-5) 0;background:var(--deep);color:var(--bg);border-radius:var(--r-lg)}
+.about{margin:var(--s-5) 0;padding:var(--s-5) 0;background:var(--deep);color:var(--bg);border-radius:var(--r-lg);position:relative;isolation:isolate;overflow:hidden}
+.about:before{content:"";position:absolute;inset:0;z-index:-2;background:url('fotos/vitrine.jpg') center/cover no-repeat;opacity:.9;transform:scale(1.05)}
+.about:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(61,16,39,.95) 0%,rgba(61,16,39,.9) 42%,rgba(61,16,39,.74) 72%,rgba(61,16,39,.58) 100%)}
 .about-inner{max-width:720px}
 .about .eyebrow{color:var(--accent-soft)}
 .about .eyebrow:before{background:var(--accent-soft)}
