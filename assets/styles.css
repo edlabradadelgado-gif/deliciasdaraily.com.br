@@ -344,3 +344,60 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
+
+/* ==========================================================
+   Movimento — discreto e funcional
+   ========================================================== */
+:root{
+  --ease-out:cubic-bezier(.22,.68,.32,1);
+  --dur-1:.18s;
+  --dur-2:.3s;
+}
+
+/* 1. Entrada coordenada do hero (texto, oferta e foto) */
+@keyframes media-settle{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+.hero-media{animation:media-settle .75s var(--ease-out) both;animation-delay:.06s}
+
+/* 2. Barra fixa entra ao sair do hero (acionada por JS) */
+.sticky{transform:translateY(0);opacity:1;transition:transform var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
+.sticky.is-hidden{transform:translateY(115%);opacity:0;pointer-events:none}
+
+/* 3. Troca de etapa do pedido */
+@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel-in{animation:panel-in var(--dur-2) var(--ease-out) both}
+
+/* 4. O preço responde à mudança de quantidade */
+@keyframes price-bump{0%{transform:scale(1)}38%{transform:scale(1.055)}100%{transform:scale(1)}}
+#total,#stickyTotal{display:inline-block;transform-origin:50% 60%}
+.bump{animation:price-bump var(--dur-2) var(--ease-out)}
+
+/* 5. Menu com sublinhado que cresce */
+nav a{position:relative}
+nav a:after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--accent);border-radius:2px;transition:width var(--dur-2) var(--ease-out)}
+nav a:hover:after,nav a:focus-visible:after{width:100%}
+
+/* 6. Botões com leve elevação */
+button,.btn{transition:background var(--dur-1) ease,transform var(--dur-1) ease,box-shadow var(--dur-1) ease}
+@media(hover:hover){
+  button:hover,.btn:hover{box-shadow:0 8px 18px -10px rgba(157,43,82,.55)}
+  .secondary:hover{box-shadow:none}
+}
+
+/* 7. Galeria: zoom suave */
+@media(hover:hover){
+  .gallery-open img{transition:transform .55s var(--ease-out)}
+  .gallery-item:hover .gallery-open img{transform:scale(1.04)}
+}
+
+/* 8. Visualizador de foto */
+@keyframes lb-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes lb-bg{from{opacity:0}to{opacity:1}}
+.lightbox[open]{animation:lb-in .24s var(--ease-out) both}
+.lightbox[open]::backdrop{animation:lb-bg .24s ease both}
+
+/* 9. FAQ: respostas entram suavemente */
+@keyframes fade-down{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+details[open]>p,details[open]>div{animation:fade-down .22s var(--ease-out) both}
+
+/* 10. Menu móvel */
+.mobile-menu[open] .menu-panel{animation:panel-in var(--dur-2) var(--ease-out) both}
