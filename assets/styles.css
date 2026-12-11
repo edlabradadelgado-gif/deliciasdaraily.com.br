@@ -68,12 +68,7 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
-/* Foto de fundo: textura fixa, difusa e muito discreta */
-body:before{
-  content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
-  background:url('fotos/cozinha.jpg') center/cover no-repeat;
-  opacity:.1;filter:blur(18px) saturate(1.05);
-}
+/* Textura de fundo removida: a foto aparece apenas no bloco institucional. */
 
 h1,h2,h3,p,figure{margin:0}
 p+p{margin-top:var(--s-1)}
@@ -108,14 +103,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* Barra superior e cabeçalho */
 .top{text-align:center;background:var(--brand);color:#fff0f5;padding:var(--s-1) 12px;font-size:var(--fs-sm);font-weight:600}
 header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--s-2) 0}
-/* Banda fotografica do cabeçalho, mais presente que o fundo geral */
-header:before{
-  content:"";position:absolute;inset:-12px -16px -6px;z-index:-1;pointer-events:none;
-  background:url('fotos/cozinha.jpg') center 35%/cover no-repeat;
-  opacity:.17;filter:blur(16px) saturate(1.05);
-  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
-}
+/* Banda fotográfica do cabeçalho removida: o foco fica no conteúdo. */
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
 .brand img{width:52px;height:52px;border-radius:50%;object-fit:cover}
 .brand>span{font:600 1.125rem/1.2 var(--display);color:var(--brand)}
@@ -369,6 +357,19 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
   .menu-tile{min-height:112px;padding:10px 4px}
   .brand img{width:44px;height:44px}
   .brand>span{font-size:1rem}
+}
+
+/* Seção de receita: texto honesto + foto real da produção */
+.recipe-grid{display:grid;gap:var(--s-3);align-items:start}
+.ingredient-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-1) 16px;list-style:none;padding:0;margin:var(--s-3) 0}
+.ingredient-list li{position:relative;padding-left:20px;font-size:var(--fs-base)}
+.ingredient-list li:before{content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;border-radius:50%;background:var(--accent-soft)}
+.recipe-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md)}
+.recipe-photo figcaption{margin-top:10px;font-size:var(--fs-xs);color:var(--muted)}
+.footer-privacy{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-sm);color:var(--brand);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+.footer-privacy:hover{color:var(--brand-dark)}
+@media(min-width:760px){
+  .recipe-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--s-6)}
 }
 
 @media(prefers-reduced-motion:reduce){
