@@ -262,6 +262,8 @@ footer{border-top:1px solid var(--line);padding:var(--s-4) 0 var(--s-5);font-siz
 footer strong{color:var(--ink);font-family:var(--display);font-size:1.125rem;font-weight:600}
 footer p{margin:var(--s-1) 0 var(--s-2)}
 footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
+.footer-contact{display:grid;gap:4px;font-style:normal;margin:0 0 var(--s-3);font-size:var(--fs-sm);color:var(--muted)}
+.footer-contact a{color:var(--brand);font-weight:600;text-decoration:none;border-bottom:1px solid var(--accent-soft);width:fit-content}
 #consent{border-top:1px solid var(--line);margin-top:var(--s-2);padding-top:var(--s-2)}
 
 /* Barra fixa */
