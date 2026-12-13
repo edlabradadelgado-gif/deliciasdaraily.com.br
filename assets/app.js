@@ -30,3 +30,18 @@ $('gps').onclick=()=>{if(!navigator.geolocation||!window.isSecureContext){$('gps
   window.addEventListener('scroll',update,{passive:true});
   window.addEventListener('resize',update,{passive:true});
 })();
+
+/* Sugestões e recomendações: monta a mensagem e abre o WhatsApp */
+(function(){
+  const form=document.getElementById('suggestionForm');
+  if(!form) return;
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=document.getElementById('sugName').value.trim();
+    const text=document.getElementById('sugText').value.trim();
+    if(!name||!text) return;
+    const publish=document.getElementById('sugPublish').checked?'Autorizo publicar a mensagem na página.':'Não autorizo publicação.';
+    const msg=['Olá! Gostaria de deixar uma recomendação ou sugestão para a Delícias da Raily.','Nome: '+name,'','Mensagem: '+text,'',publish].join('\n');
+    window.location.href='https://wa.me/5548920045330?text='+encodeURIComponent(msg);
+  });
+})();
