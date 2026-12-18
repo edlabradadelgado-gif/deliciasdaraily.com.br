@@ -64,7 +64,7 @@
   const $ = id => document.getElementById(id);
   const dot = $('dot'), statusText = $('statusText'), ring = $('ring'), msg = $('msg'), job = $('job');
   const armBtn = $('arm'), testBtn = $('test'), muteBtn = $('mute'), hist = $('hist');
-  let audioCtx = null, armed = false, sirenTimer = null, currentGain = null, alarmTimeout = null;
+  let audioCtx = null, armed = false, chimeEvery = null, chimeStop = null, tickTimer = null, currentGain = null;
 
   function setStatus(state, text) {
     dot.className = 'dot ' + state;
@@ -77,34 +77,79 @@
     return audioCtx;
   }
 
-  function playSiren(seconds) {
-    const ctx = ensureAudio();
-    stopSiren();
-    const master = ctx.createGain();
-    master.gain.value = 0.28;
-    master.connect(ctx.destination);
-    const osc = ctx.createOscillator();
-    osc.type = 'sawtooth';
-    osc.connect(master);
-    const t0 = ctx.currentTime;
-    let t = t0;
-    while (t < t0 + seconds) {
-      osc.frequency.setValueAtTime(620, t);
-      osc.frequency.linearRampToValueAtTime(980, t + 0.28);
-      osc.frequency.setValueAtTime(620, t + 0.56);
-      osc.frequency.linearRampToValueAtTime(980, t + 0.84);
-      t += 0.84;
-    }
-    osc.start(t0);
-    osc.stop(t0 + seconds);
-    currentGain = master;
-    sirenTimer = setTimeout(() => { try { osc.stop(); } catch(e){} currentGain = null; }, seconds * 1000 + 100);
+  /* Carillón suave: arpegio Do–Mi–Sol–Do con timbre cálido */
+  function chimeSequence(master) {
+    const ctx = audioCtx;
+    if (!ctx) return;
+    const t0 = ctx.currentTime + 0.02;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach(function (f, i) {
+      const t = t0 + i * 0.19;
+
+      const o1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      o1.type = 'sine';
+      o1.frequency.setValueAtTime(f, t);
+      g1.gain.setValueAtTime(0.0001, t);
+      g1.gain.linearRampToValueAtTime(0.2, t + 0.02);
+      g1.gain.exponentialRampToValueAtTime(0.0008, t + 1.15);
+      o1.connect(g1); g1.connect(master);
+      o1.start(t); o1.stop(t + 1.2);
+
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = 'triangle';
+      o2.frequency.setValueAtTime(f * 2, t);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(0.045, t + 0.02);
+      g2.gain.exponentialRampToValueAtTime(0.0005, t + 0.55);
+      o2.connect(g2); g2.connect(master);
+      o2.start(t); o2.stop(t + 0.6);
+    });
   }
 
-  function stopSiren() {
-    if (sirenTimer) { clearTimeout(sirenTimer); sirenTimer = null; }
-    if (currentGain) { try { currentGain.gain.value = 0; } catch(e){} currentGain = null; }
-    if (alarmTimeout) { clearTimeout(alarmTimeout); alarmTimeout = null; }
+  function playChime(seconds) {
+    ensureAudio();
+    stopChime();
+    const master = audioCtx.createGain();
+    master.gain.value = 0.85;
+    master.connect(audioCtx.destination);
+    currentGain = master;
+    chimeSequence(master);
+    if (seconds > 3) {
+      chimeEvery = setInterval(function () { chimeSequence(master); }, 2800);
+      chimeStop = setTimeout(function () { stopChime(); }, seconds * 1000);
+    } else {
+      chimeStop = setTimeout(function () { stopChime(); }, 2200);
+    }
+  }
+
+  function stopChime() {
+    if (chimeEvery) { clearInterval(chimeEvery); chimeEvery = null; }
+    if (chimeStop) { clearTimeout(chimeStop); chimeStop = null; }
+    if (currentGain) {
+      const g = currentGain;
+      currentGain = null;
+      try { g.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05); } catch (e) {}
+      try { setTimeout(function () { g.disconnect(); }, 400); } catch (e) {}
+    }
+  }
+
+  /* Toque corto y discreto al activar la alarma */
+  function tick() {
+    const ctx = audioCtx;
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.1, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.28);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.3);
+    tickTimer = setTimeout(function () { try { g.disconnect(); } catch (e) {} }, 500);
   }
 
   function ringBell(data) {
@@ -120,7 +165,7 @@
     document.body.classList.add('alarm');
     ring.classList.remove('quiet'); ring.classList.add('shake');
     muteBtn.disabled = false;
-    if (armed) playSiren(18);
+    if (armed) playChime(18);
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
         new Notification('🔔 ' + title + ' — Delícias da Raily', { body: text, tag: 'raily-pedido', renotify: true });
@@ -129,7 +174,7 @@
   }
 
   function silence() {
-    stopSiren();
+    stopChime();
     document.body.classList.remove('alarm');
     ring.classList.remove('shake'); ring.classList.add('quiet');
     muteBtn.disabled = true;
@@ -140,7 +185,7 @@
     armed = true;
     armBtn.textContent = 'Alarma activada ✓';
     armBtn.disabled = true;
-    playSiren(0.2);
+    tick();
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
     }
