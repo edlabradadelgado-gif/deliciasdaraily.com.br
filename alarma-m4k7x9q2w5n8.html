@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Alarma de pedidos — Delícias da Raily</title>
+<style>
+  :root{--bg:#1a0710;--card:#2a101c;--rose:#d2698f;--soft:#f8cdda;--ok:#3fae6a;--warn:#e0a030;--bad:#d44}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#34141f,#12050b 70%);color:#fff5f8;font:16px/1.5 system-ui,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+  .app{width:min(820px,100%);text-align:center}
+  h1{font:600 clamp(1.6rem,4vw,2.4rem)/1.1 Georgia,serif;margin:0 0 6px;color:var(--soft);letter-spacing:-.02em}
+  .sub{opacity:.65;font-size:.9rem;margin:0 0 28px}
+  .status{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:var(--card);border:1px solid #4b2034;font-size:.9rem}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 4px #e0a03026}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 4px #3fae6a26}
+  .dot.off{background:var(--bad);box-shadow:0 0 0 4px #d4444426}
+  .ring{margin:34px auto 0;width:150px;height:150px;border-radius:50%;border:3px solid #5b243b;display:flex;align-items:center;justify-content:center;font-size:64px;background:var(--card);transition:.3s}
+  .ring.quiet{opacity:.45}
+  .ring.shake{animation:shake .5s infinite;border-color:var(--rose);box-shadow:0 0 60px #d2698f66}
+  @keyframes shake{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.06)}}
+  .msg{margin:22px auto 0;min-height:74px;max-width:640px;font:600 clamp(1.15rem,3vw,1.55rem)/1.3 Georgia,serif;color:#fff}
+  .job{font-size:.85rem;opacity:.6;min-height:20px;margin-top:6px}
+  .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  button{border:0;border-radius:12px;padding:15px 24px;font:600 1rem/1 system-ui;cursor:pointer;background:var(--rose);color:#fff;transition:transform .15s,filter .15s}
+  button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  button.ghost{background:transparent;border:1px solid #6a2c46;color:var(--soft)}
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .history{margin:34px auto 0;text-align:left;font-size:.85rem;opacity:.75;max-width:520px}
+  .history h2{font:600 .8rem/1 system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:0 0 10px}
+  .history li{padding:7px 0;border-bottom:1px solid #3d1a2a;list-style:none}
+  .history ul{margin:0;padding:0}
+  .help{margin:30px auto 0;font-size:.78rem;opacity:.5;max-width:560px;text-align:left;line-height:1.6}
+  body.alarm{animation:flash .9s infinite}
+  @keyframes flash{0%,100%{background:#3a0c1c}50%{background:#7a1030}}
+  body.alarm .msg{color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Alarma de pedidos</h1>
+  <p class="sub">Delícias da Raily · deja esta pestaña abierta mientras atiendes</p>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">Conectando…</span></div>
+  <div class="ring quiet" id="ring" aria-hidden="true">🔔</div>
+  <div class="msg" id="msg">Sin pedidos nuevos por ahora.</div>
+  <div class="job" id="job"></div>
+  <div class="actions">
+    <button id="arm">Activar alarma</button>
+    <button id="test">Probar alarma completa</button>
+    <button class="ghost" id="mute" disabled>Silenciar</button>
+  </div>
+  <div class="history"><h2>Últimos avisos</h2><ul id="hist"><li style="opacity:.5">—</li></ul></div>
+  <div class="help">
+    <p>1. Pulsa <b>Activar alarma</b> una vez (así el navegador permite el sonido).</p>
+    <p>2. Pulsa <b>Probar alarma completa</b> para comprobar que suena de verdad.</p>
+    <p>3. Deja esta pestaña abierta. Puedes minimizar la ventana: el sonido sigue funcionando.</p>
+    <p>4. Mantén el PC encendido y sin suspensión. El aviso llega cuando alguien pulsa «Enviar pedido» o cualquier botón de WhatsApp en la web.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const TOPIC = 'raily-pedidos-hs6biwefa5w755sfbyby';
+  const $ = id => document.getElementById(id);
+  const dot = $('dot'), statusText = $('statusText'), ring = $('ring'), msg = $('msg'), job = $('job');
+  const armBtn = $('arm'), testBtn = $('test'), muteBtn = $('mute'), hist = $('hist');
+  let audioCtx = null, armed = false, sirenTimer = null, currentGain = null, alarmTimeout = null;
+
+  function setStatus(state, text) {
+    dot.className = 'dot ' + state;
+    statusText.textContent = text;
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playSiren(seconds) {
+    const ctx = ensureAudio();
+    stopSiren();
+    const master = ctx.createGain();
+    master.gain.value = 0.28;
+    master.connect(ctx.destination);
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.connect(master);
+    const t0 = ctx.currentTime;
+    let t = t0;
+    while (t < t0 + seconds) {
+      osc.frequency.setValueAtTime(620, t);
+      osc.frequency.linearRampToValueAtTime(980, t + 0.28);
+      osc.frequency.setValueAtTime(620, t + 0.56);
+      osc.frequency.linearRampToValueAtTime(980, t + 0.84);
+      t += 0.84;
+    }
+    osc.start(t0);
+    osc.stop(t0 + seconds);
+    currentGain = master;
+    sirenTimer = setTimeout(() => { try { osc.stop(); } catch(e){} currentGain = null; }, seconds * 1000 + 100);
+  }
+
+  function stopSiren() {
+    if (sirenTimer) { clearTimeout(sirenTimer); sirenTimer = null; }
+    if (currentGain) { try { currentGain.gain.value = 0; } catch(e){} currentGain = null; }
+    if (alarmTimeout) { clearTimeout(alarmTimeout); alarmTimeout = null; }
+  }
+
+  function ringBell(data) {
+    const text = data.message || 'Nuevo pedido en la web';
+    const title = data.title || 'Pedido en la web';
+    msg.textContent = title + ' — ' + text;
+    job.textContent = 'Aviso recibido a las ' + new Date().toLocaleTimeString('es-ES');
+    const now = document.createElement('li');
+    now.textContent = new Date().toLocaleTimeString('es-ES') + ' · ' + text;
+    if (hist.firstElementChild && hist.firstElementChild.style.opacity === '0.5') hist.innerHTML = '';
+    hist.prepend(now);
+    while (hist.children.length > 6) hist.removeChild(hist.lastElementChild);
+    document.body.classList.add('alarm');
+    ring.classList.remove('quiet'); ring.classList.add('shake');
+    muteBtn.disabled = false;
+    if (armed) playSiren(18);
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('🔔 ' + title + ' — Delícias da Raily', { body: text, tag: 'raily-pedido', renotify: true });
+      }
+    } catch(e) {}
+  }
+
+  function silence() {
+    stopSiren();
+    document.body.classList.remove('alarm');
+    ring.classList.remove('shake'); ring.classList.add('quiet');
+    muteBtn.disabled = true;
+  }
+
+  function arm() {
+    ensureAudio();
+    armed = true;
+    armBtn.textContent = 'Alarma activada ✓';
+    armBtn.disabled = true;
+    playSiren(0.2);
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+    setStatus(navigator.onLine ? 'on' : 'off', navigator.onLine ? 'Alarma activa — esperando pedidos' : 'Sin conexión');
+  }
+
+  armBtn.addEventListener('click', arm);
+  testBtn.addEventListener('click', () => {
+    if (!armed) arm();
+    fetch('/api/alerta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: 'Prueba de alarma' }), keepalive: true }).catch(() => {});
+  });
+  muteBtn.addEventListener('click', silence);
+
+  /* Conexión SSE con ntfy */
+  let es = null;
+  function connect() {
+    if (es) { try { es.close(); } catch(e){} }
+    setStatus('', 'Conectando…');
+    es = new EventSource('https://ntfy.sh/' + TOPIC + '/sse');
+    es.addEventListener('open', () => setStatus('on', armed ? 'Alarma activa — esperando pedidos' : 'Conectado — pulsa Activar alarma'));
+    es.addEventListener('error', () => setStatus('off', 'Sin conexión. Reintentando…'));
+    es.addEventListener('message', ev => {
+      let data = {};
+      try { data = JSON.parse(ev.data); } catch(e) { return; }
+      if (data.event === 'message' || data.message) ringBell(data);
+    });
+  }
+  window.addEventListener('online', connect);
+  window.addEventListener('beforeunload', e => { if (armed) { e.preventDefault(); e.returnValue = ''; } });
+  connect();
+})();
+</script>
+</body>
+</html>
