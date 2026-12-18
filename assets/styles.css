@@ -121,7 +121,7 @@ nav a,.header-order{text-decoration:none;font-size:var(--fs-sm);font-weight:600}
 .hero-line:after{content:"";position:absolute;left:0;right:0;bottom:-.06em;height:3px;border-radius:var(--r-pill);background:var(--accent-soft)}
 .hero-copy .lead{font-size:var(--fs-base);line-height:1.6;color:var(--muted);max-width:30ch;margin-top:12px}
 .hero-media{position:relative;margin:0}
-.hero-media img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 58%;border-radius:var(--r-lg);background:var(--surface-2);box-shadow:0 24px 48px -30px rgba(59,31,43,.5)}
+.hero-media img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 45%;border-radius:var(--r-lg);background:var(--surface-2);box-shadow:0 24px 48px -30px rgba(59,31,43,.5)}
 .hero-media figcaption{margin-top:10px;font-size:var(--fs-xs);color:var(--muted)}
 
 .eyebrow{display:inline-flex;align-items:center;gap:var(--s-1);font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em;color:var(--brand)}
@@ -319,12 +319,11 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
   .mobile-menu{display:none}
 
   .hero{padding:var(--s-2) 0 var(--s-4)}
-  .hero-main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s-6)}
+  .hero-main{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);gap:var(--s-5)}
   .hero-copy{padding:0}
   .hero-copy h1{font-size:clamp(2.75rem,5.4vw,4.5rem)}
   .hero-line{white-space:nowrap}
   .hero-copy .lead{font-size:var(--fs-md);max-width:26ch}
-  .hero-media img{aspect-ratio:1}
   .hero-deal{padding:var(--s-3) var(--s-5);margin:var(--s-4) 0 0}
   .hero-deal strong{font-size:2rem}
   .hero-actions{display:flex;gap:var(--s-1)}
@@ -393,7 +392,6 @@ footer button{font-size:var(--fs-sm);min-height:44px;margin:4px 8px 4px 0}
 /* Revelado de la foto con máscara (una sola vez) */
 @keyframes mask-in{from{clip-path:inset(0 100% 0 0);opacity:0}to{clip-path:inset(0 0 0 0);opacity:1}}
 .hero-media{animation:mask-in .8s var(--ease-out) both}
-.hero-media img{aspect-ratio:1}
 
 /* Subrayado de caramelo dibujado */
 .hero-underline{position:absolute;left:0;bottom:-.3em;width:100%;height:.28em;overflow:visible}
