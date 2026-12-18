@@ -42,7 +42,7 @@
 <body>
 <div class="app">
   <h1>Alarma de pedidos</h1>
-  <p class="sub">Delícias da Raily · versión campanas v3 · deja esta pestaña abierta mientras atiendes</p>
+  <p class="sub">Delícias da Raily · versión campanas v4 · deja esta pestaña abierta mientras atiendes</p>
   <div class="status"><span class="dot" id="dot"></span><span id="statusText">Conectando…</span></div>
   <div class="ring quiet" id="ring" aria-hidden="true">🔔</div>
   <div class="msg" id="msg">Sin pedidos nuevos por ahora.</div>
@@ -62,7 +62,7 @@
 </div>
 <script>
 (() => {
-  const TOPIC = 'raily-pedidos-hs6biwefa5w755sfbyby';
+  const TOPIC = 'raily-pedidos-zu9y8ip659789fsaifk7';
   const $ = id => document.getElementById(id);
   const dot = $('dot'), statusText = $('statusText'), ring = $('ring'), msg = $('msg'), job = $('job');
   const armBtn = $('arm'), testBtn = $('test'), muteBtn = $('mute'), hist = $('hist');
