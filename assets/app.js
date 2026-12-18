@@ -42,6 +42,18 @@ $('gps').onclick=()=>{if(!navigator.geolocation||!window.isSecureContext){$('gps
     if(!name||!text) return;
     const publish=document.getElementById('sugPublish').checked?'Autorizo publicar a mensagem na página.':'Não autorizo publicação.';
     const msg=['Olá! Gostaria de deixar uma recomendação ou sugestão para a Delícias da Raily.','Nome: '+name,'','Mensagem: '+text,'',publish].join('\n');
+    try{fetch('/api/alerta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label:'Enviar sugestão'}),keepalive:true}).catch(function(){})}catch(e){}
     window.location.href='https://wa.me/5548920045330?text='+encodeURIComponent(msg);
   });
+})();
+
+/* Aviso de alarma: qualquer link que abra o WhatsApp com um recado */
+(function(){
+  var enviar=function(label){try{fetch('/api/alerta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label:String(label||'WhatsApp').slice(0,60)}),keepalive:true}).catch(function(){})}catch(e){}};
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href*="wa.me"]'):null;
+    if(!a) return;
+    var label=(a.textContent||'').replace(/\s+/g,' ').trim()||a.getAttribute('aria-label')||'WhatsApp';
+    enviar(label);
+  },true);
 })();
