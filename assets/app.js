@@ -16,7 +16,7 @@ function applyPromoUI(){
   });
   const kick=$('dealKicker'),title=$('dealTitle'),note=$('dealNote'),wa=$('heroWa'),choose=$('heroChoose'),last=promoDay()==='last';
   if(kick&&title&&note&&wa&&choose){
-    if(on){kick.textContent='Especial de Natal · por tempo limitado';title.textContent='Pudim a R$ 8,40';note.textContent=(last?'Último dia: 22/12':'Só até terça, 22/12')+' · antes R$ 12';wa.href=PROMO_HREF;choose.textContent='Quero aproveitar'}
+    if(on){kick.textContent='Especial de Natal · por tempo limitado';title.innerHTML='Pudim a <span class="deal-price">R$ 8,40</span>';note.innerHTML=(last?'Último dia: 22/12':'Só até terça, 22/12')+' · antes <s>R$ 12</s>';wa.href=PROMO_HREF;choose.textContent='Quero aproveitar'}
     else{kick.textContent='Oferta da dupla';title.textContent='2 por R$ 20';note.textContent='Economize R$ 4 · sem taxas extras';wa.href=NORMAL_HREF;choose.textContent='Quero a dupla'}
   }
   const d=promoDay();
