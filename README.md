@@ -78,7 +78,7 @@ El 28/12/2026 se activó una **oferta relámpago solo para hoy**: **pudim a R$ 8
 7. **Sugerencias (`#opinioes`):** formulario que arma un mensaje para WhatsApp; solo se publican testimonios reales con autorización explícita.
 8. **FAQ, footer y barra fija:** la barra inferior muestra cantidad y total y lleva al pedido.
 9. **Privacidad/estadísticas:** Cloudflare Web Analytics (sin cookies) y GA4 (`GA_ID='G-9W1TCD8Z56'` en `assets/app.js`) cargado solo con consentimiento (`raily_stats` en localStorage). Mide eventos `select_quantity`, `begin_checkout`, `whatsapp_click` (con `placement`) e `ifood_click`; el script de GA solo se carga tras “Permitir estatísticas”.
-10. **SEO:** `<title>`, meta description, Open Graph/Twitter, JSON-LD (`LocalBusiness`, `FAQPage`, ofertas, horario, Pix, CEP) y `sitemap.xml`. El precio de referencia del JSON-LD es el normal (no la promo).
+10. **SEO:** `<title>`, meta description, Open Graph/Twitter, JSON-LD (`LocalBusiness`, `FAQPage`, `OfferCatalog` con 6 `Product` y su `offers` de tipo `Offer` con `price`, `priceCurrency: BRL`, `availability`, `priceValidUntil` y condiciones de la oferta, horario, Pix, CEP) y `sitemap.xml`. El JSON-LD vive en `<script id="ld-json">` y `syncStructuredData()` en `assets/app.js` sincroniza los precios (promo o normales), `priceValidUntil` y `priceRange` con la oferta activa; no se añaden reseñas ni valoraciones (`aggregateRating`/`review`) inventadas.
 
 ## Alertas y alarma (arquitectura)
 

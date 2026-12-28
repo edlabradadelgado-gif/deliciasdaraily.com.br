@@ -5,9 +5,32 @@ const BOLT='<svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M1
 let promoTimer=null;
 function fmtLeft(ms){const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return [h,m,r].map(v=>String(v).padStart(2,'0')).join(':')}
 function updatePromoClock(){if(!promoOn())return;const left=fmtLeft(PROMO_END-Date.now());document.querySelectorAll('[data-promo-countdown]').forEach(el=>{el.textContent=left})}
+const PROMO_VALID_UNTIL='2026-12-28T23:59:59-03:00';
+const PROMO_OFFER_NOTE='Oferta relâmpago de 28/12/2026: preço promocional válido até 23h59 (horário de Brasília), enquanto durar o estoque. Entrega grátis na Ponte do Imaruim; acima de 6 pudins, consulte pelo WhatsApp.';
+function syncStructuredData(on){
+  const el=document.getElementById('ld-json');if(!el)return;
+  try{
+    const data=JSON.parse(el.textContent),graph=data['@graph']||[];
+    const biz=graph.find(n=>n&&n['@type']==='LocalBusiness');if(!biz)return;
+    biz.priceRange=on?'R$ 8,40–50,40':'R$ 12–54';
+    const items=biz.hasOfferCatalog&&biz.hasOfferCatalog.itemListElement;
+    if(!Array.isArray(items))return;
+    items.forEach((prod,i)=>{
+      const offer=prod&&prod.offers;if(!offer)return;
+      const p=on?PROMO[i+1]:NORMAL[i+1];if(p==null)return;
+      offer.price=p.toFixed(2);
+      offer.priceCurrency='BRL';
+      offer.availability='https://schema.org/InStock';
+      if(on){offer.priceValidUntil=PROMO_VALID_UNTIL;offer.description=PROMO_OFFER_NOTE}
+      else{delete offer.priceValidUntil;delete offer.description}
+    });
+    el.textContent=JSON.stringify(data);
+  }catch(e){}
+}
 function applyPromoUI(){
   const on=promoOn();prices=on?PROMO:NORMAL;
   document.body.classList.toggle('promo-on',on);
+  syncStructuredData(on);
   document.querySelectorAll('.menu-tile').forEach(b=>{
     const n=Number(b.dataset.choose),pr=on?PROMO[n]:NORMAL[n];
     b.setAttribute('aria-label','Escolher '+n+' '+(n>1?'pudins':'pudim')+' por '+short(pr).replace('R$ ','')+' reais');
